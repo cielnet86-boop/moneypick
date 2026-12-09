@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>머니픽 생활·금융 계산기 | 2026·2027 주휴수당·전월세 전환율·예적금 이자</title>
+  <meta name="description" content="2026·2027 최신 최저시급 주휴수당 계산기, 2026년 12월 기준 법정 전월세 전환율(5.25%) 검증기, 예적금 단리·월복리 만기 이자 계산기를 무료로 이용해 보세요." />
+  <meta name="keywords" content="주휴수당 계산기, 2026 최저시급, 2027 최저시급, 전월세 전환율 계산기, 예적금 이자 계산기, 생활 금융 계산기" />
+
+  <!-- Open Graph / SNS 공유 메타 태그 -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="머니픽 생활·금융 계산기 | 2026·2027 최신 기준 무료 계산기" />
+  <meta property="og:description" content="알바 주휴수당·실수령액, 전월세 전환율 법정 상한(5.25%) 검증, 예적금 세후 만기 수령액을 1초 만에 계산하세요." />
+  <meta property="og:locale" content="ko_KR" />
+
+  <!-- Noto Sans KR & Pretendard 웹폰트 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Pretendard"', '"Noto Sans KR"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            },
+            surface: '#f4f6f9',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #f4f6f9;
+      color: #191f28;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* 숫자 입력 화살표 제거 (깔끔한 핀테크 UI) */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    /* 탭 전환 애니메이션 */
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease-out;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* 토스트 알림 애니메이션 */
+    #toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col">
+
+  <!-- 상단 고정 헤더 & 탭 내비게이션 -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-3xl mx-auto px-4 pt-3.5 pb-0">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+            ₩
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">
+              머니픽 생활·금융 계산기
+            </h1>
+            <p class="text-xs text-slate-500 font-medium">
+              2026·2027 최신 기준 반영 · 무료 생활 금융 계산기
+            </p>
+          </div>
+        </div>
+        <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-100">
+          2026.12 업데이트
+        </span>
+      </div>
+
+      <!-- 3개 메인 계산기 탭 -->
+      <nav class="grid grid-cols-3 gap-1" role="tablist" aria-label="계산기 종류">
+        <button
+          type="button"
+          role="tab"
+          aria-selected="true"
+          data-tab="wage"
+          class="main-tab py-2.5 px-2 text-xs sm:text-sm font-bold text-center border-b-2 border-brand-600 text-brand-600 transition-colors rounded-t-lg"
+        >
+          알바 주휴수당
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-tab="rent"
+          class="main-tab py-2.5 px-2 text-xs sm:text-sm font-semibold text-center border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors rounded-t-lg"
+        >
+          전월세 전환율
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-tab="savings"
+          class="main-tab py-2.5 px-2 text-xs sm:text-sm font-semibold text-center border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors rounded-t-lg"
+        >
+          예적금 이자
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 컨테이너 -->
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-5 space-y-5">
+
+    <!-- 상단 광고 슬롯 -->
+    <!-- 구글 애드센스 또는 쿠팡파트너스 코드 삽입 영역 -->
+    <div class="w-full rounded-2xl border border-dashed border-slate-300 bg-white/70 py-4 px-4 text-center">
+      <p class="text-xs font-medium text-slate-400 tracking-wide">AD · 상단 배너 광고 영역 (애드센스 / 쿠팡파트너스 삽입 위치)</p>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: 알바 주휴수당·급여 계산기 -->
+    <!-- ===================================================================== -->
+    <section id="panel-wage" class="tab-panel active space-y-4">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/70 space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">알바 주휴수당·급여 계산기</h2>
+            <p class="text-xs text-slate-500 mt-0.5">주 15시간 이상 근무 시 주휴수당이 자동 반영됩니다.</p>
+          </div>
+          <button
+            type="button"
+            onclick="resetWage()"
+            class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 transition"
+          >
+            초기화
+          </button>
+        </div>
+
+        <!-- 시급 입력 + 2026/2027 최저시급 퀵 버튼 -->
+        <div class="space-y-2">
+          <label for="wage-hourly" class="block text-sm font-semibold text-slate-700">시급 (원)</label>
+          <div class="relative">
+            <input
+              id="wage-hourly"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              step="10"
+              value="10320"
+              class="w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 pr-12 text-lg font-bold text-slate-900 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none transition"
+            />
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">원</span>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-0.5">
+            <button
+              type="button"
+              onclick="setHourlyWage(10320)"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-100 transition"
+            >
+              2026 최저시급 10,320원
+            </button>
+            <button
+              type="button"
+              onclick="setHourlyWage(10700)"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+            >
+              2027 최저시급 10,700원
+            </button>
+            <button
+              type="button"
+              onclick="addHourlyWage(1000)"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition"
+            >
+              +1,000원
+            </button>
+          </div>
+        </div>
+
+        <!-- 일 근무시간 & 주 근무일수 -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label for="wage-daily-hours" class="block text-sm font-semibold text-slate-700">일 근무시간</label>
+            <div class="relative">
+              <input
+                id="wage-daily-hours"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                max="24"
+                step="0.5"
+                value="5"
+                class="w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 pr-12 text-base font-bold text-slate-900 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none transition"
+              />
+              <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">시간</span>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <label for="wage-work-days" class="block text-sm font-semibold text-slate-700">주 근무일수</label>
+            <div class="relative">
+              <input
+                id="wage-work-days"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                max="7"
+                step="1"
+                value="5"
+                class="w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 pr-10 text-base font-bold text-slate-900 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none transition"
+              />
+              <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">일</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 세금 공제 옵션 -->
+        <div class="space-y-2">
+          <span class="block text-sm font-semibold text-slate-700">세금 공제 옵션</span>
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              data-tax="0"
+              class="wage-tax-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-brand-600 bg-brand-50 text-brand-700 transition"
+            >
+              미적용 (0%)
+            </button>
+            <button
+              type="button"
+              data-tax="0.033"
+              class="wage-tax-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition"
+            >
+              프리랜서 3.3%
+            </button>
+            <button
+              type="button"
+              data-tax="0.094"
+              class="wage-tax-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition"
+            >
+              4대보험 약 9.4%
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 주휴수당 결과 카드 -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/70 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-sm font-semibold text-slate-500">예상 월 실수령액 (월 4.345주 기준)</span>
+          <span id="wage-status-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            주휴수당 발생 (주 25시간)
+          </span>
+        </div>
+
+        <div class="flex items-baseline justify-between gap-2 pb-3 border-b border-slate-100">
+          <div id="wage-monthly-net" class="text-3xl sm:text-4xl font-extrabold text-brand-600 tracking-tight">
+            0원
+          </div>
+          <button
+            type="button"
+            onclick="copyWageResult()"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition"
+          >
+            결과 복사
+          </button>
+        </div>
+
+        <div class="space-y-2.5 text-sm">
+          <div class="flex justify-between items-center">
+            <span class="text-slate-500">주간 기본급 (<span id="wage-weekly-hours-text">25</span>시간)</span>
+            <span id="wage-weekly-base" class="font-bold text-slate-800">0원</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-slate-500">예상 주휴수당</span>
+            <span id="wage-weekly-holiday" class="font-bold text-emerald-600">+0원</span>
+          </div>
+          <div class="flex justify-between items-center pt-2 border-t border-slate-100">
+            <span class="text-slate-600 font-semibold">주급 합계 (기본급 + 주휴수당)</span>
+            <span id="wage-weekly-total" class="font-bold text-slate-900">0원</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-slate-500">예상 월 세전 급여</span>
+            <span id="wage-monthly-gross" class="font-semibold text-slate-800">0원</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-slate-500">예상 세금 공제액 (<span id="wage-tax-rate-label">0%</span>)</span>
+            <span id="wage-tax-amount" class="font-semibold text-rose-600">-0원</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: 전월세 전환율 계산기 (2026년 12월 기준) -->
+    <!-- ===================================================================== -->
+    <section id="panel-rent" class="tab-panel space-y-4">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/70 space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">전월세 전환율 계산기</h2>
+            <p class="text-xs text-slate-500 mt-0.5">2026.12 법정 상한 5.25% (기준금리 3.25% + 2%p)</p>
+          </div>
+        </div>
+
+        <!-- 3가지 서브 모드 선택 -->
+        <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-2xl">
+          <button
+            type="button"
+            data-rent-mode="j2m"
+            class="rent-mode-btn py-2 px-2 rounded-xl text-xs font-bold bg-white text-brand-600 shadow-xs transition"
+          >
+            전세 → 월세
+          </button>
+          <button
+            type="button"
+            data-rent-mode="m2j"
+            class="rent-mode-btn py-2 px-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition"
+          >
+            월세 → 전세
+          </button>
+          <button
+            type="button"
+            data-rent-mode="verify"
+            class="rent-mode-btn py-2 px-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition"
+          >
+            전환율 검증
+          </button>
+        </div>
+
+        <!-- 모드 (a): 전세 → 월세 -->
+        <div id="rent-inputs-j2m" class="space-y-4">
+          <div class="space-y-1.5">
+            <label for="j2m-old" class="block text-sm font-semibold text-slate-700">기존 전세보증금 (만원)</label>
+            <div class="relative">
+              <input id="j2m-old" type="number" inputmode="numeric" min="0" value="20000" class="rent-input w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 pr-14 text-base font-bold text-slate-900 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none" />
+              <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">만원</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="addInputVal('j2m-old', 1000)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">+1,000만</button>
+              <button type="button" onclick="addInputVal('j2m-old', 5000)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">+5,000만</button>
+              <button type="button" onclick="addInputVal('j2m-old', 10000)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">+1억</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="j2m-new" class="block text-sm font-semibold text-slate-700">바꿀 보증금 (만원)</label>
+            <div class="relative">
+              <input id="j2m-new" type="number" inputmode="numeric" min="0" value="10000" class="rent-input w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 pr-14 text-base font-bold text-slate-900 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none" />
+              <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">만원</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="addInputVal('j2m-new', 100)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">+100만</button>
+              <button type="button" onclick="addInputVal('j2m-new', 1000)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">+1,000만</button>
+              <button type="button" onclick="addInputVal('j2m-new', 5000)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">+5,000만</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 모드 (b): 월세 → 전세 -->
+        <div id="rent-inputs-m2j" class="space-y-4 hidden">
+          <div class="space-y-1.5">
+            <label for="m2j-deposit" class="block text-sm font-semibold text-slate-700">현재 보증금 (만원)</label>
+            <div class="relative">
+              <input id="m2j-deposit" type="number" inputmode="numeric" min="0" value="5000" class="rent-input w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 pr-14 text-base font-bold text-slate-900 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none" />
+              <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">만원</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="addInputVal('m2j-deposit', 100)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">+100만</button>
+              <button type="button" onclick="addInputVal('m2j-deposit', 1000)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">+1,000만</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="m2j-monthly" class="block text-sm font-semibold text-slate-700">현재 월세 (만원)</label>
+            <div class="relative">
+              <input id="m2j-monthly" type="number" inputmode="decimal" min="0" value="60" class="rent-input w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 pr-14 text-base font-bold text-slate-900 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none" />
+              <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">만원</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 모드 (c): 집주인 제안 전환율 검증 (역산) -->
+        <div id="rent-inputs-verify" class="space-y-4 hidden">
+          <div class="space-y-1.5">
+            <label for="ver-old" class="block text-sm font-semibold text-slate-700">기존 전세금 (만원)</label>
+            <div class="relative">
+              <input id="ver-old" type="number" inputmode="numeric" min="0" value="20000" class="rent-input w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 pr-14 text-base font-bold text-slate-900 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none" />
+              <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">만원</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-1.5">
+              <label for="ver-new" class="block text-sm font-semibold text-slate-700">제안 보증금 (만원)</label>
+              <div class="relative">
+                <input id="ver-new" type="number" inputmode="numeric" min="0" value="10000" class="rent-input w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 pr-12 text-base font-bold text-slate-900 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">만원</span>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <label for="ver-monthly" class="block text-sm font-semibold text-slate-700">제안 월세 (만원)</label>
+              <div class="relative">
+                <input id="ver-monthly" type="number" inputmode="decimal" min="0" value="50" class="rent-input w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 pr-12 text-base font-bold text-slate-900 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">만원</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 공통 전환율 입력 (검증 모드에서는 숨김) -->
+        <div id="rent-rate-wrap" class="space-y-2 pt-1">
+          <div class="flex items-center justify-between">
+            <label for="rent-rate" class="block text-sm font-semibold text-slate-700">적용 전월세 전환율 (%)</label>
+            <button
+              type="button"
+              onclick="resetRentRate()"
+              class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-100 transition"
+            >
+              2026.12 법정 상한 5.25%
+            </button>
+          </div>
+          <div class="relative">
+            <input
+              id="rent-rate"
+              type="number"
+              inputmode="decimal"
+              min="0.1"
+              step="0.05"
+              value="5.25"
+              class="rent-input w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 pr-10 text-base font-bold text-slate-900 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none"
+            />
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 전월세 결과 카드 -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/70 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="rent-result-label" class="text-sm font-semibold text-slate-500">예상 적정 월세</span>
+          <span id="rent-status-badge" class="hidden inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold"></span>
+        </div>
+
+        <div class="flex items-baseline justify-between gap-2 pb-3 border-b border-slate-100">
+          <div id="rent-result-main" class="text-3xl sm:text-4xl font-extrabold text-brand-600 tracking-tight">
+            0원
+          </div>
+          <button
+            type="button"
+            onclick="copyRentResult()"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition"
+          >
+            결과 복사
+          </button>
+        </div>
+
+        <div id="rent-result-details" class="space-y-2 text-sm text-slate-600">
+          <!-- 동적 상세 내역 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: 예적금 만기 이자 계산기 -->
+    <!-- ===================================================================== -->
+    <section id="panel-savings" class="tab-panel space-y-4">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/70 space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">예적금 만기 이자 계산기</h2>
+            <p class="text-xs text-slate-500 mt-0.5">단리·월복리 및 세금 유형별 세후 실수령액을 계산합니다.</p>
+          </div>
+        </div>
+
+        <!-- 정기예금 / 정기적금 토글 -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-2xl">
+          <button
+            type="button"
+            data-sav-type="deposit"
+            class="sav-type-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-brand-600 shadow-xs transition"
+          >
+            정기예금 (목돈 예치)
+          </button>
+          <button
+            type="button"
+            data-sav-type="installment"
+            class="sav-type-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition"
+          >
+            정기적금 (매달 적립)
+          </button>
+        </div>
+
+        <!-- 금액 입력 + 퀵 버튼 -->
+        <div class="space-y-2">
+          <label id="sav-amount-label" for="sav-amount" class="block text-sm font-semibold text-slate-700">예치 금액 (만원)</label>
+          <div class="relative">
+            <input
+              id="sav-amount"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              value="1000"
+              class="sav-input w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 pr-14 text-lg font-bold text-slate-900 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none"
+            />
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">만원</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="addInputVal('sav-amount', 10)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">+10만</button>
+            <button type="button" onclick="addInputVal('sav-amount', 100)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">+100만</button>
+            <button type="button" onclick="addInputVal('sav-amount', 1000)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">+1,000만</button>
+          </div>
+        </div>
+
+        <!-- 가입 기간 & 연 이자율 -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label for="sav-months" class="block text-sm font-semibold text-slate-700">가입 기간</label>
+            <div class="relative">
+              <input id="sav-months" type="number" inputmode="numeric" min="1" max="360" value="12" class="sav-input w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 pr-12 text-base font-bold text-slate-900 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none" />
+              <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">개월</span>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <label for="sav-rate" class="block text-sm font-semibold text-slate-700">연 이자율</label>
+            <div class="relative">
+              <input id="sav-rate" type="number" inputmode="decimal" min="0" step="0.1" value="3.5" class="sav-input w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 pr-10 text-base font-bold text-slate-900 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none" />
+              <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 이자 계산 방식 & 과세 유형 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <span class="block text-sm font-semibold text-slate-700">이자 계산 방식</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-sav-method="simple" class="sav-method-btn py-2.5 rounded-xl text-xs font-bold border border-brand-600 bg-brand-50 text-brand-700 transition">단리</button>
+              <button type="button" data-sav-method="compound" class="sav-method-btn py-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">월복리</button>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <span class="block text-sm font-semibold text-slate-700">과세 유형</span>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-sav-tax="0.154" class="sav-tax-btn py-2.5 rounded-xl text-xs font-bold border border-brand-600 bg-brand-50 text-brand-700 transition">일반 15.4%</button>
+              <button type="button" data-sav-tax="0.095" class="sav-tax-btn py-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">우대 9.5%</button>
+              <button type="button" data-sav-tax="0" class="sav-tax-btn py-2.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">비과세</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 예적금 결과 카드 -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/70 space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-semibold text-slate-500">세후 만기 수령액</span>
+          <span id="sav-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            정기예금 · 단리
+          </span>
+        </div>
+
+        <div class="flex items-baseline justify-between gap-2 pb-3 border-b border-slate-100">
+          <div id="sav-net-total" class="text-3xl sm:text-4xl font-extrabold text-brand-600 tracking-tight">
+            0원
+          </div>
+          <button
+            type="button"
+            onclick="copySavingsResult()"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition"
+          >
+            결과 복사
+          </button>
+        </div>
+
+        <!-- 원금 vs 세후 이자 비율 바 -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold">
+            <span class="text-slate-600">원금 <span id="sav-principal-pct">97.1%</span></span>
+            <span class="text-emerald-600">세후 이자 <span id="sav-interest-pct">2.9%</span></span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden flex">
+            <div id="sav-bar-principal" class="h-full bg-brand-600 transition-all duration-300" style="width: 97%;"></div>
+            <div id="sav-bar-interest" class="h-full bg-emerald-500 transition-all duration-300" style="width: 3%;"></div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 text-sm pt-1">
+          <div class="flex justify-between items-center">
+            <span class="text-slate-500">총 납입 원금</span>
+            <span id="sav-principal" class="font-bold text-slate-800">0원</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-slate-500">세전 이자</span>
+            <span id="sav-gross-interest" class="font-semibold text-slate-800">+0원</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-slate-500">이자소득세 (<span id="sav-tax-label">15.4%</span>)</span>
+            <span id="sav-tax-amount" class="font-semibold text-rose-600">-0원</span>
+          </div>
+          <div class="flex justify-between items-center pt-2 border-t border-slate-100">
+            <span class="text-slate-700 font-semibold">세후 실수령 이자</span>
+            <span id="sav-net-interest" class="font-bold text-emerald-600">+0원</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SEO & 애드센스 승인용: 2026·2027 계산 기준 및 FAQ 아코디언 -->
+    <!-- ===================================================================== -->
+    <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/70 space-y-4">
+      <div>
+        <h2 class="text-base sm:text-lg font-bold text-slate-900">2026·2027 계산 기준 및 자주 묻는 질문 (FAQ)</h2>
+        <p class="text-xs text-slate-500 mt-0.5">최신 법령과 금융 기준을 바탕으로 정확한 계산 원리를 안내합니다.</p>
+      </div>
+
+      <div class="divide-y divide-slate-100 border-t border-slate-100">
+        <!-- FAQ 1 -->
+        <details class="group py-3.5" open>
+          <summary class="flex items-center justify-between cursor-pointer list-none font-semibold text-sm text-slate-800">
+            <span>Q1. 2026년·2027년 최저시급과 주휴수당 지급 조건은?</span>
+            <span class="text-slate-400 group-open:rotate-180 transition-transform text-xs">▼</span>
+          </summary>
+          <div class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed space-y-1.5">
+            <p><strong>2026년 법정 최저시급은 10,320원</strong>이며, <strong>2027년 최저시급은 10,700원</strong>입니다. 근로기준법상 <strong>1주 소정근로시간이 15시간 이상</strong>이고 해당 주의 소정근로일을 개근한 경우 주휴수당이 발생합니다.</p>
+            <p>주휴수당은 <code>(1주 소정근로시간 ÷ 40시간) × 8시간 × 시급</code>으로 계산되며, 주 40시간을 초과하더라도 최대 40시간(8시간분)까지만 인정됩니다. 월급 환산 시에는 1년 평균 주수인 <strong>4.345주</strong>(365일 ÷ 12개월 ÷ 7일)를 적용합니다.</p>
+          </div>
+        </details>
+
+        <!-- FAQ 2 -->
+        <details class="group py-3.5">
+          <summary class="flex items-center justify-between cursor-pointer list-none font-semibold text-sm text-slate-800">
+            <span>Q2. 2026년 12월 기준 법정 전월세 전환율 상한이 5.25%인 이유는?</span>
+            <span class="text-slate-400 group-open:rotate-180 transition-transform text-xs">▼</span>
+          </summary>
+          <div class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed space-y-1.5">
+            <p>주택임대차보호법상 법정 전월세 전환율 상한은 <strong>「한국은행 기준금리 + 연 2.0%p」</strong>와 <strong>연 10%</strong> 중 낮은 비율로 정해집니다.</p>
+            <p>2026년 11월 26일 한국은행 금융통화위원회가 기준금리를 <strong>3.25%</strong>로 인상함에 따라, 2026년 12월 현재 법정 전월세 전환율 상한은 <strong>5.25%</strong>(3.25% + 2.0%p)입니다. 기존 계약을 갱신하거나 보증금 일부를 월세로 전환할 때 임대인이 5.25%를 초과해 요구하면 법정 상한 위반에 해당할 수 있습니다.</p>
+          </div>
+        </details>
+
+        <!-- FAQ 3 -->
+        <details class="group py-3.5">
+          <summary class="flex items-center justify-between cursor-pointer list-none font-semibold text-sm text-slate-800">
+            <span>Q3. 예적금 일반과세 15.4%와 단리·월복리 차이는 무엇인가요?</span>
+            <span class="text-slate-400 group-open:rotate-180 transition-transform text-xs">▼</span>
+          </summary>
+          <div class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed space-y-1.5">
+            <p>일반 은행 예·적금 이자에는 <strong>이자소득세 14% + 지방소득세 1.4% = 총 15.4%</strong>의 세금이 원천징수됩니다. 농협·신협·새마을금고 등의 조합원 세금우대(저율과세)는 농어촌특별세 1.4%만 부과되거나 상품에 따라 9.5%가 적용되며, ISA 계좌나 비과세 종합저축은 비과세(0%) 혜택을 받을 수 있습니다.</p>
+            <p><strong>단리</strong>는 원금에만 이자가 붙는 방식이고, <strong>월복리</strong>는 매월 발생한 이자가 원금에 합산되어 다음 달 이자를 불리는 방식이므로 가입 기간이 길수록 복리가 유리합니다.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 하단 광고 슬롯 -->
+    <!-- 구글 애드센스 또는 쿠팡파트너스 코드 삽입 영역 -->
+    <div class="w-full rounded-2xl border border-dashed border-slate-300 bg-white/70 py-4 px-4 text-center">
+      <p class="text-xs font-medium text-slate-400 tracking-wide">AD · 하단 배너 광고 영역 (애드센스 / 쿠팡파트너스 삽입 위치)</p>
+    </div>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="bg-white border-t border-slate-200/80 mt-8">
+    <div class="max-w-3xl mx-auto px-4 py-6 text-center space-y-1.5">
+      <p class="text-xs font-semibold text-slate-600">머니픽 생활·금융 계산기</p>
+      <p class="text-xs text-slate-400">
+        본 계산 결과는 참고용이며, 실제 계약·세무 처리 시 관련 기관 기준을 확인하세요.
+      </p>
+    </div>
+  </footer>
+
+  <!-- 복사 완료 토스트 알림 -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-lg opacity-0 pointer-events-none translate-y-2"
+  >
+    계산 결과가 클립보드에 복사되었습니다.
+  </div>
+
+  <script>
+    // =========================================================================
+    // 공통 유틸리티 (숫자 포맷, 토스트, 안전한 클립보드 복사)
+    // =========================================================================
+    const fmt = (num) => Math.round(num || 0).toLocaleString('ko-KR');
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    // iframe 환경에서도 안정적으로 작동하는 execCommand 기반 복사
+    function copyTextToClipboard(text) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast('계산 결과가 복사되었습니다!');
+      } catch (err) {
+        showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.');
+      }
+    }
+
+    function addInputVal(id, delta) {
+      const el = document.getElementById(id);
+      const current = parseFloat(el.value) || 0;
+      el.value = Math.max(0, current + delta);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    // =========================================================================
+    // 메인 탭 전환 로직
+    // =========================================================================
+    const mainTabs = document.querySelectorAll('.main-tab');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    mainTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.tab;
+        mainTabs.forEach((t) => {
+          const isActive = t.dataset.tab === target;
+          t.setAttribute('aria-selected', isActive);
+          t.classList.toggle('border-brand-600', isActive);
+          t.classList.toggle('text-brand-600', isActive);
+          t.classList.toggle('font-bold', isActive);
+          t.classList.toggle('border-transparent', !isActive);
+          t.classList.toggle('text-slate-500', !isActive);
+          t.classList.toggle('font-semibold', !isActive);
+        });
+        tabPanels.forEach((panel) => {
+          panel.classList.toggle('active', panel.id === `panel-${target}`);
+        });
+      });
+    });
+
+    // =========================================================================
+    // 1. 알바 주휴수당·급여 계산기 로직
+    // =========================================================================
+    let wageTaxRate = 0;
+    let lastWageSummary = '';
+
+    function setHourlyWage(val) {
+      document.getElementById('wage-hourly').value = val;
+      calcWage();
+    }
+
+    function addHourlyWage(delta) {
+      addInputVal('wage-hourly', delta);
+    }
+
+    function resetWage() {
+      document.getElementById('wage-hourly').value = 10320;
+      document.getElementById('wage-daily-hours').value = 5;
+      document.getElementById('wage-work-days').value = 5;
+      wageTaxRate = 0;
+      updateWageTaxButtons();
+      calcWage();
+    }
+
+    function updateWageTaxButtons() {
+      document.querySelectorAll('.wage-tax-btn').forEach((btn) => {
+        const isSelected = parseFloat(btn.dataset.tax) === wageTaxRate;
+        btn.classList.toggle('border-brand-600', isSelected);
+        btn.classList.toggle('bg-brand-50', isSelected);
+        btn.classList.toggle('text-brand-700', isSelected);
+        btn.classList.toggle('font-bold', isSelected);
+        btn.classList.toggle('border-slate-200', !isSelected);
+        btn.classList.toggle('bg-white', !isSelected);
+        btn.classList.toggle('text-slate-600', !isSelected);
+        btn.classList.toggle('font-semibold', !isSelected);
+      });
+    }
+
+    function calcWage() {
+      const hourly = Math.max(0, parseFloat(document.getElementById('wage-hourly').value) || 0);
+      const dailyHours = Math.max(0, parseFloat(document.getElementById('wage-daily-hours').value) || 0);
+      const workDays = Math.max(0, Math.min(7, parseFloat(document.getElementById('wage-work-days').value) || 0));
+
+      const weeklyHours = dailyHours * workDays;
+      const weeklyBase = weeklyHours * hourly;
+
+      // 주 15시간 이상일 때만 주휴수당 발생 (최대 주 40시간 기준 8시간분)
+      const hasHolidayAllowance = weeklyHours >= 15;
+      const weeklyHoliday = hasHolidayAllowance
+        ? (Math.min(weeklyHours, 40) / 40) * 8 * hourly
+        : 0;
+
+      const weeklyTotal = weeklyBase + weeklyHoliday;
+      const monthlyGross = weeklyTotal * 4.345;
+      const taxAmount = monthlyGross * wageTaxRate;
+      const monthlyNet = monthlyGross - taxAmount;
+
+      // UI 업데이트
+      document.getElementById('wage-weekly-hours-text').textContent = Number(weeklyHours.toFixed(1));
+      document.getElementById('wage-weekly-base').textContent = `${fmt(weeklyBase)}원`;
+      document.getElementById('wage-weekly-holiday').textContent = hasHolidayAllowance
+        ? `+${fmt(weeklyHoliday)}원`
+        : '0원 (미발생)';
+      document.getElementById('wage-weekly-total').textContent = `${fmt(weeklyTotal)}원`;
+      document.getElementById('wage-monthly-gross').textContent = `${fmt(monthlyGross)}원`;
+      document.getElementById('wage-tax-rate-label').textContent = `${(wageTaxRate * 100).toFixed(1).replace(/\.0$/, '')}%`;
+      document.getElementById('wage-tax-amount').textContent = `-${fmt(taxAmount)}원`;
+      document.getElementById('wage-monthly-net').textContent = `${fmt(monthlyNet)}원`;
+
+      const badge = document.getElementById('wage-status-badge');
+      if (hasHolidayAllowance) {
+        badge.textContent = `주휴수당 발생 (주 ${Number(weeklyHours.toFixed(1))}시간)`;
+        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+      } else {
+        badge.textContent = '주 15시간 미만 미발생';
+        badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200';
+      }
+
+      lastWageSummary = `[머니픽 주휴수당 계산 결과]\n• 시급: ${fmt(hourly)}원 / 주 ${Number(weeklyHours.toFixed(1))}시간 근무\n• 주간 기본급: ${fmt(weeklyBase)}원\n• 주휴수당: ${fmt(weeklyHoliday)}원\n• 예상 월 실수령액: ${fmt(monthlyNet)}원 (세금 ${(wageTaxRate * 100).toFixed(1).replace(/\.0$/, '')}% 공제)`;
+    }
+
+    function copyWageResult() {
+      copyTextToClipboard(lastWageSummary);
+    }
+
+    ['wage-hourly', 'wage-daily-hours', 'wage-work-days'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', calcWage);
+    });
+
+    document.querySelectorAll('.wage-tax-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        wageTaxRate = parseFloat(btn.dataset.tax);
+        updateWageTaxButtons();
+        calcWage();
+      });
+    });
+
+    // =========================================================================
+    // 2. 전월세 전환율 계산기 로직 (2026년 12월 기준 5.25%)
+    // =========================================================================
+    const LEGAL_RENT_CAP = 5.25;
+    let rentMode = 'j2m';
+    let lastRentSummary = '';
+
+    function resetRentRate() {
+      document.getElementById('rent-rate').value = LEGAL_RENT_CAP;
+      calcRent();
+    }
+
+    document.querySelectorAll('.rent-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        rentMode = btn.dataset.rentMode;
+        document.querySelectorAll('.rent-mode-btn').forEach((b) => {
+          const active = b.dataset.rentMode === rentMode;
+          b.classList.toggle('bg-white', active);
+          b.classList.toggle('text-brand-600', active);
+          b.classList.toggle('font-bold', active);
+          b.classList.toggle('shadow-xs', active);
+          b.classList.toggle('text-slate-600', !active);
+          b.classList.toggle('font-semibold', !active);
+        });
+
+        document.getElementById('rent-inputs-j2m').classList.toggle('hidden', rentMode !== 'j2m');
+        document.getElementById('rent-inputs-m2j').classList.toggle('hidden', rentMode !== 'm2j');
+        document.getElementById('rent-inputs-verify').classList.toggle('hidden', rentMode !== 'verify');
+        document.getElementById('rent-rate-wrap').classList.toggle('hidden', rentMode === 'verify');
+        calcRent();
+      });
+    });
+
+    function calcRent() {
+      const rate = Math.max(0.01, parseFloat(document.getElementById('rent-rate').value) || LEGAL_RENT_CAP);
+      const labelEl = document.getElementById('rent-result-label');
+      const mainEl = document.getElementById('rent-result-main');
+      const badgeEl = document.getElementById('rent-status-badge');
+      const detailsEl = document.getElementById('rent-result-details');
+
+      badgeEl.classList.add('hidden');
+
+      if (rentMode === 'j2m') {
+        const oldDep = Math.max(0, parseFloat(document.getElementById('j2m-old').value) || 0);
+        const newDep = Math.max(0, parseFloat(document.getElementById('j2m-new').value) || 0);
+        const diffMan = Math.max(0, oldDep - newDep);
+        const monthlyWon = (diffMan * 10000) * (rate / 100) / 12;
+
+        labelEl.textContent = '예상 적정 월세';
+        mainEl.textContent = `월 ${fmt(monthlyWon)}원`;
+        detailsEl.innerHTML = `
+          <div class="flex justify-between"><span>전환 대상 보증금 차액</span><span class="font-bold text-slate-800">${fmt(diffMan)}만원</span></div>
+          <div class="flex justify-between"><span>적용 전환율</span><span class="font-bold text-slate-800">${rate}%</span></div>
+          <div class="flex justify-between"><span>연간 월세 합계</span><span class="font-semibold text-slate-800">${fmt(monthlyWon * 12)}원</span></div>
+        `;
+        lastRentSummary = `[머니픽 전세→월세 전환 결과]\n• 기존 전세 ${fmt(oldDep)}만원 → 변경 보증금 ${fmt(newDep)}만원\n• 적용 전환율: ${rate}%\n• 예상 적정 월세: 월 ${fmt(monthlyWon)}원`;
+      } else if (rentMode === 'm2j') {
+        const dep = Math.max(0, parseFloat(document.getElementById('m2j-deposit').value) || 0);
+        const monthly = Math.max(0, parseFloat(document.getElementById('m2j-monthly').value) || 0);
+        const convertedJeonseMan = dep + (monthly * 12) / (rate / 100);
+
+        labelEl.textContent = '전세 환산 보증금';
+        mainEl.textContent = `${fmt(convertedJeonseMan)}만원`;
+        detailsEl.innerHTML = `
+          <div class="flex justify-between"><span>현재 보증금</span><span class="font-bold text-slate-800">${fmt(dep)}만원</span></div>
+          <div class="flex justify-between"><span>월세 환산 보증금 (월 ${fmt(monthly)}만원)</span><span class="font-bold text-slate-800">+${fmt(convertedJeonseMan - dep)}만원</span></div>
+          <div class="flex justify-between"><span>적용 전환율</span><span class="font-semibold text-slate-800">${rate}%</span></div>
+        `;
+        lastRentSummary = `[머니픽 월세→전세 환산 결과]\n• 보증금 ${fmt(dep)}만원 / 월세 ${fmt(monthly)}만원 (전환율 ${rate}%)\n• 전세 환산 금액: ${fmt(convertedJeonseMan)}만원`;
+      } else {
+        const oldDep = Math.max(0, parseFloat(document.getElementById('ver-old').value) || 0);
+        const newDep = Math.max(0, parseFloat(document.getElementById('ver-new').value) || 0);
+        const propMonthly = Math.max(0, parseFloat(document.getElementById('ver-monthly').value) || 0);
+        const diffMan = oldDep - newDep;
+
+        labelEl.textContent = '집주인 제안 실제 전환율';
+        if (diffMan <= 0) {
+          mainEl.textContent = '계산 불가';
+          detailsEl.innerHTML = `<p class="text-rose-600 font-medium">기존 전세금이 제안 보증금보다 커야 전환율을 검증할 수 있습니다.</p>`;
+          lastRentSummary = '[머니픽 전월세 전환율 검증] 기존 전세금이 제안 보증금보다 커야 합니다.';
+          return;
+        }
+
+        const actualRate = ((propMonthly * 12) / diffMan) * 100;
+        const legalMonthlyWon = (diffMan * 10000) * (LEGAL_RENT_CAP / 100) / 12;
+        const propMonthlyWon = propMonthly * 10000;
+        const overWon = propMonthlyWon - legalMonthlyWon;
+
+        mainEl.textContent = `연 ${actualRate.toFixed(2)}%`;
+        badgeEl.classList.remove('hidden');
+
+        if (actualRate <= LEGAL_RENT_CAP + 0.001) {
+          badgeEl.textContent = `법정 상한(${LEGAL_RENT_CAP}%) 이내`;
+          badgeEl.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        } else {
+          badgeEl.textContent = `법정 상한 초과! 월 ${fmt(overWon)}원 높게 책정됨`;
+          badgeEl.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200';
+        }
+
+        detailsEl.innerHTML = `
+          <div class="flex justify-between"><span>2026.12 법정 상한 기준</span><span class="font-bold text-slate-800">${LEGAL_RENT_CAP}%</span></div>
+          <div class="flex justify-between"><span>법정 상한 적용 적정 월세</span><span class="font-bold text-emerald-600">월 ${fmt(legalMonthlyWon)}원</span></div>
+          <div class="flex justify-between"><span>제안 월세와의 차액</span><span class="font-bold ${overWon > 0 ? 'text-rose-600' : 'text-emerald-600'}">${overWon > 0 ? `+${fmt(overWon)}원 초과` : `${fmt(Math.abs(overWon))}원 저렴`}</span></div>
+        `;
+        lastRentSummary = `[머니픽 전월세 전환율 검증]\n• 기존 ${fmt(oldDep)}만원 → 제안 보증금 ${fmt(newDep)}만원 / 월세 ${fmt(propMonthly)}만원\n• 실제 전환율: 연 ${actualRate.toFixed(2)}% (법정 상한 ${LEGAL_RENT_CAP}%)\n• 법정 상한 적정 월세: 월 ${fmt(legalMonthlyWon)}원`;
+      }
+    }
+
+    function copyRentResult() {
+      copyTextToClipboard(lastRentSummary);
+    }
+
+    document.querySelectorAll('.rent-input').forEach((el) => {
+      el.addEventListener('input', calcRent);
+    });
+
+    // =========================================================================
+    // 3. 예적금 만기 이자 계산기 로직
+    // =========================================================================
+    let savType = 'deposit'; // 'deposit' | 'installment'
+    let savMethod = 'simple'; // 'simple' | 'compound'
+    let savTaxRate = 0.154;
+    let lastSavSummary = '';
+
+    document.querySelectorAll('.sav-type-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        savType = btn.dataset.savType;
+        document.querySelectorAll('.sav-type-btn').forEach((b) => {
+          const active = b.dataset.savType === savType;
+          b.classList.toggle('bg-white', active);
+          b.classList.toggle('text-brand-600', active);
+          b.classList.toggle('font-bold', active);
+          b.classList.toggle('shadow-xs', active);
+          b.classList.toggle('text-slate-600', !active);
+          b.classList.toggle('font-semibold', !active);
+        });
+        document.getElementById('sav-amount-label').textContent =
+          savType === 'deposit' ? '예치 금액 (만원)' : '월 납입 금액 (만원)';
+        if (savType === 'installment' && parseFloat(document.getElementById('sav-amount').value) === 1000) {
+          document.getElementById('sav-amount').value = 50;
+        } else if (savType === 'deposit' && parseFloat(document.getElementById('sav-amount').value) === 50) {
+          document.getElementById('sav-amount').value = 1000;
+        }
+        calcSavings();
+      });
+    });
+
+    document.querySelectorAll('.sav-method-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        savMethod = btn.dataset.savMethod;
+        document.querySelectorAll('.sav-method-btn').forEach((b) => {
+          const active = b.dataset.savMethod === savMethod;
+          b.classList.toggle('border-brand-600', active);
+          b.classList.toggle('bg-brand-50', active);
+          b.classList.toggle('text-brand-700', active);
+          b.classList.toggle('font-bold', active);
+          b.classList.toggle('border-slate-200', !active);
+          b.classList.toggle('bg-white', !active);
+          b.classList.toggle('text-slate-600', !active);
+          b.classList.toggle('font-semibold', !active);
+        });
+        calcSavings();
+      });
+    });
+
+    document.querySelectorAll('.sav-tax-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        savTaxRate = parseFloat(btn.dataset.savTax);
+        document.querySelectorAll('.sav-tax-btn').forEach((b) => {
+          const active = parseFloat(b.dataset.savTax) === savTaxRate;
+          b.classList.toggle('border-brand-600', active);
+          b.classList.toggle('bg-brand-50', active);
+          b.classList.toggle('text-brand-700', active);
+          b.classList.toggle('font-bold', active);
+          b.classList.toggle('border-slate-200', !active);
+          b.classList.toggle('bg-white', !active);
+          b.classList.toggle('text-slate-600', !active);
+          b.classList.toggle('font-semibold', !active);
+        });
+        calcSavings();
+      });
+    });
+
+    function calcSavings() {
+      const amountWon = Math.max(0, parseFloat(document.getElementById('sav-amount').value) || 0) * 10000;
+      const months = Math.max(1, parseInt(document.getElementById('sav-months').value, 10) || 1);
+      const annualRate = Math.max(0, parseFloat(document.getElementById('sav-rate').value) || 0) / 100;
+      const monthlyRate = annualRate / 12;
+
+      let principal = 0;
+      let grossInterest = 0;
+
+      if (savType === 'deposit') {
+        principal = amountWon;
+        if (savMethod === 'simple') {
+          grossInterest = principal * annualRate * (months / 12);
+        } else {
+          grossInterest = principal * (Math.pow(1 + monthlyRate, months) - 1);
+        }
+      } else {
+        principal = amountWon * months;
+        if (monthlyRate === 0) {
+          grossInterest = 0;
+        } else if (savMethod === 'simple') {
+          grossInterest = amountWon * ((months * (months + 1)) / 2) * monthlyRate;
+        } else {
+          const totalCompound = amountWon * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) * (1 + monthlyRate);
+          grossInterest = totalCompound - principal;
+        }
+      }
+
+      const taxAmount = grossInterest * savTaxRate;
+      const netInterest = grossInterest - taxAmount;
+      const netTotal = principal + netInterest;
+
+      // 비율 바 계산
+      const pPct = netTotal > 0 ? (principal / netTotal) * 100 : 100;
+      const iPct = netTotal > 0 ? (netInterest / netTotal) * 100 : 0;
+
+      document.getElementById('sav-badge').textContent =
+        `${savType === 'deposit' ? '정기예금' : '정기적금'} · ${savMethod === 'simple' ? '단리' : '월복리'}`;
+      document.getElementById('sav-net-total').textContent = `${fmt(netTotal)}원`;
+      document.getElementById('sav-principal').textContent = `${fmt(principal)}원`;
+      document.getElementById('sav-gross-interest').textContent = `+${fmt(grossInterest)}원`;
+      document.getElementById('sav-tax-label').textContent = `${(savTaxRate * 100).toFixed(1).replace(/\.0$/, '')}%`;
+      document.getElementById('sav-tax-amount').textContent = `-${fmt(taxAmount)}원`;
+      document.getElementById('sav-net-interest').textContent = `+${fmt(netInterest)}원`;
+
+      document.getElementById('sav-principal-pct').textContent = `${pPct.toFixed(1)}%`;
+      document.getElementById('sav-interest-pct').textContent = `${iPct.toFixed(1)}%`;
+      document.getElementById('sav-bar-principal').style.width = `${pPct}%`;
+      document.getElementById('sav-bar-interest').style.width = `${iPct}%`;
+
+      lastSavSummary = `[머니픽 ${savType === 'deposit' ? '정기예금' : '정기적금'} 이자 계산]\n• 총 납입 원금: ${fmt(principal)}원 (${months}개월 / 연 ${(annualRate * 100).toFixed(2)}% ${savMethod === 'simple' ? '단리' : '월복리'})\n• 세후 실수령 이자: +${fmt(netInterest)}원\n• 세후 만기 수령액: ${fmt(netTotal)}원`;
+    }
+
+    function copySavingsResult() {
+      copyTextToClipboard(lastSavSummary);
+    }
+
+    document.querySelectorAll('.sav-input').forEach((el) => {
+      el.addEventListener('input', calcSavings);
+    });
+
+    // 초기 렌더링 실행
+    window.addEventListener('DOMContentLoaded', () => {
+      calcWage();
+      calcRent();
+      calcSavings();
+    });
+  </script>
+</body>
+</html>
